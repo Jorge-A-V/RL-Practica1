@@ -83,3 +83,25 @@ En este caso, lo que normalmente sería la opción más clara que es ver que la 
 Por ende, a parte de esta solución, tiene sentido observar la convergencia de la política en sí durante N episodios consecutivos. Para esto nos fijamos en lo que sería la politica "greedy" que tomaríamos en el caso de que no hubiera un ratio de exploración y solamente tomasemos el argmax en todas las decisiones.
 
 Revisar esto pq no se si se puede editar el codito????
+
+# 1E convergencia del algoritmo con exploracion = 50%
+
+-------
+
+# 2A Estrategía "oṕtima" en escenario estocástico
+
+Con el factor de ruido introducido en el sistema, nos encontramos en una situación diferente que en el apartado 1 puesto que hay una probabilidad no despreciable de hacer movimientos que se podrían considerar como peligrosos.
+
+En este caso, y sobre todo siguiendo la segunda ruta de (abajo, derecha, abajo) pasamos consistentemente muy cerca del [0,2] que es el punto donde el agente muere.
+
+Como no depende del agente en sí el hecho de que se transforme su movimiento en uno que no desea tiene sentido desde un punto de vista humano intentar llevar un camino donde almenos tengamos la oportunidad de salvarnos ante la situación del cambio de dirección, para ello uno intentaría seguir un camino que al menos este a 1 bloque de distancia de [0,2] para eliminar el peligro de la aleatoriedad. De esta manera el camino que uno elegiría para evitar el peligro sería (derecha, abajo, derecha, abajo (hasta la fila de la gema), izquierda).
+
+Igualmente (y de nuevo visto desde un punto de perspectiva humano) uno tendría que valorar cuanto valora el "riesgo" y el hecho de llegar en los minimos pasos posibles al objetivo (no es el caso pero uno se puede imaginar situaciones en donde hay riesgos que se tienen que categorizar como asumibles para poder maximizar la recompensa).
+
+De esta manera el camino ahora tendría dos movimientos más para alejarnos de [0,2] asegurandonos siempre poder llegar a la gema.
+
+# 2B Estrategia aprendida con exploración 0.15
+
+# Modificion 2A (exploracion)
+
+# Cambios y como afecta a la vaina
