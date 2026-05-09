@@ -1,0 +1,69 @@
+# 1A Número Celdas Acciones y Estrategia
+
+El entorno es un GRID de 6x6. Tenemos entonces 36 celdas dentro de dicho entorno. Tenemos también 2 celdas terminales (la gema recompensa en [1,4] y la celda penalización en [0,2]). Son entonces 34 celdas no terminales en las que el agente puede actuar.
+
+El agente tiene dispoinbles cuatro movimientos, abajo, arriba, derecha e izquierda. Si tenemos en cuenta que las acciones de salida del tablero hacen que el agenete se quede en el sitio tenemos entonces 34 x 4 = 136 entradas en la Q-table.
+
+Dado que la casilla penalización está directamente debajo en el grid (empezamos en [0,0] y la penalización está en [0,2]) la estrategia más obvia es que el agente se desplaze a la columna 1 y vaya directo a [1,4] realizando así 4 movimientos. También se podría bajar 1, desplazarse al 1, y de ahí bajar hasta el [1,4] (análogas en 5 movimientos).
+
+# 1B Describir métodos __init__ get_action y learn
+
+__init__: Init es lo que se usa en python como constructor, es la función que inicial el objeto al invocarlo. En este caso la funnción init tiene una sola propiedad que son las acciones que se permiten al agente [0,1,2,3] que indica los movimientos que puede hacer en el tablero que se explicaron en 1A.
+
+Internamente tiene hardcodeado varios parámetros para el agente:
+- El ya mencionado actions (array de movimientos)
+- Learning rate que es el factor de aprendizaje y que es un flotante (0.25) que indica cuando pesa la experiencia frente a la estimación acutal al actualizar Q.
+- Discount factor que es el factor de descuento que valora la recompensa futura frente a la inmediata (0.9)
+- Epsilon, que denota la posibilidad de explorar (acción aleatoria) frente a explotar (mejor movimiento de la Q-table) que vale 0.15
+- q_table define un diccionario donde se pone la posición actual [x,y] y devuelve un array con los valroes por acción para los movimientos
+
+```py
+    def __init__(self, actions=[0,1,2,3]):
+        self.actions = actions
+        self.learning_rate = 0.25
+        self.discount_factor = 0.9
+        self.epsilon = 0.15        	# TODO --> SE MODIFICA PARA LA PREGUNTA 1E y 2B
+        self.q_table = defaultdict(lambda: [DEF_Q_V, DEF_Q_V, DEF_Q_V, DEF_Q_V])
+
+        # La variable q_table es una estructura de tipo diccionario, donde la clave es una entrada del tipo [x, y]
+        # y cada valor es un array con cuatro valores, una por acción (up,down,left,right). El valor por defecto
+        # de estas entradas es DEF_Q_V (inicialmente a 0)
+```
+
+get_action: es la función que se usa para elegir la siguiente acción. Lo que se hace es tirar una moneda con el random, teniendo un 15% de probabilidades de que salga explorar (que devuelve una acción aleatoria de las dispomibles) y explotar (donde se escoge la acción con mejor puntuación de la q value (argmax)). Recibe como argumento el estado actual.
+
+```py
+    # get action for the state according to the q function table
+    # agent pick action of epsilon-greedy policy
+    def get_action(self, state):
+        if np.random.rand() < self.epsilon:
+            # take random action
+            action = np.random.choice(self.actions)
+        else:
+            # take action according to the q function table
+            state_action = self.q_table[state]
+            action, _ = self.arg_max(state_action)
+        return action
+```
+
+learn: recibe como parametros el estado actual, la acción, el reward y el siguiente estado. Tal y como indica el comentario se ejecuta la ecuación de Bellman tal que:
+
+Q(s,a) <- Q(s,a) + learning rate * [reward + discount * max_a' (Q(s',a')) - Q(s,a)]
+
+Dentro del main lo que se hace es un bucle de aprendizaje.
+1) Se empieza con el entorno reseteado (estado inicial)
+2) Mientras no termine el episodio, se escoge una accion con el get_action, se ejecuta con el env.step en el entorno, se obtiene el reward y el nuevo estado y se actaliza la Q-table con el learn
+3) Se termina el episodio pintando la política y se pasa al siguiente
+
+En algún momento se espera que se converga de manera que haya una política óptima en la Q-table que evite las X y alcance la gema
+
+```py
+    # update q function with sample <s, a, r, s'>
+    def learn(self, state, action, reward, next_state):
+        current_q = self.q_table[state][action]
+        # using Bellman Optimality Equation to update q function
+        new_q = reward + self.discount_factor * max(self.q_table[next_state])
+        self.q_table[state][action] += self.learning_rate * (new_q - current_q)
+```
+
+# 1C
