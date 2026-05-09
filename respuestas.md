@@ -66,8 +66,20 @@ En algún momento se espera que se converga de manera que haya una política óp
         self.q_table[state][action] += self.learning_rate * (new_q - current_q)
 ```
 
-# 1C
+# 1C Estrategia aprendida tras 50 y 500 episodios
 
 Al realizar 50 episodios con la probabilidad de exploración al 15% podemos observar una tendencia clara en la que el agente acaba escogiendo uno de los dos caminos que se mencionaban en el apartado 1A. Sin embargo no necesariamente siempre acaba siguiendo uno de esos caminos (por la exploracion) y podemos ver como realmente es unicamente en esas columnas visitada habitualmente (0, 1) en la que se establece una direccionalidad correcta. En una gran cantidad de celdas del grid sigue habiendo un empate de flechas (al no haberse visitado) por lo que un mal camino exploratorio causa una ejecución notablemente peor.
 
 Al realizar las 500 podemos ver como la políica queda actualizada perfectamente. En el caso de mi ejecución el robot prefiere el segundo camino propuesto (bajar 1, 1 derecha, bajar el resto) pero podemos ver de manera clara indicado por las flechas que la política esta actualizada perfectamente para que el agente llegue siempre a la gema y además por el camino más rápido.
+
+# Modificacion 1A
+
+Mecanismo detección convergencia algoritmo
+
+# Pregunta 1D Describe los criterios por los que se selecciona dicha conversion
+
+En este caso, lo que normalmente sería la opción más clara que es ver que la variación de los Q-Valores no cambia durante un tiempo no es una opción especialmebte viable, puesto que una tasa de exploración del 15% indica una cantidad no despreciable de acciones aleatorias en las ejecuciones, y que por ende van a dar una señal de variación de estos Q-Valores aunque no sea significactiva.
+
+Por ende, a parte de esta solución, tiene sentido observar la convergencia de la política en sí durante N episodios consecutivos. Para esto nos fijamos en lo que sería la politica "greedy" que tomaríamos en el caso de que no hubiera un ratio de exploración y solamente tomasemos el argmax en todas las decisiones.
+
+Revisar esto pq no se si se puede editar el codito????
