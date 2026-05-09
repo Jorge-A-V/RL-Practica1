@@ -67,3 +67,7 @@ En algún momento se espera que se converga de manera que haya una política óp
 ```
 
 # 1C
+
+Al realizar 50 episodios con la probabilidad de exploración al 15% podemos observar una tendencia clara en la que el agente acaba escogiendo uno de los dos caminos que se mencionaban en el apartado 1A. Sin embargo no necesariamente siempre acaba siguiendo uno de esos caminos (por la exploracion) y podemos ver como realmente es unicamente en esas columnas visitada habitualmente (0, 1) en la que se establece una direccionalidad correcta. En una gran cantidad de celdas del grid sigue habiendo un empate de flechas (al no haberse visitado) por lo que un mal camino exploratorio causa una ejecución notablemente peor.
+
+Al realizar las 500 podemos ver como la políica queda actualizada perfectamente. En el caso de mi ejecución el robot prefiere el segundo camino propuesto (bajar 1, 1 derecha, bajar el resto) pero podemos ver de manera clara indicado por las flechas que la política esta actualizada perfectamente para que el agente llegue siempre a la gema y además por el camino más rápido.
