@@ -141,6 +141,8 @@ En el caso de la variación de los q valores simplemente exploramos ambas tablas
 
 Por último, escogemos el numero de iteraciones donde se tiene que mantener ambas tendencias a 10 y de esta manera si despues de 10 iteraciones en uno de ambos casos no hay cambios entonces paramos el algoritmo y lo damos por convergido. El 10 es un parámetro un poco arbitrario, 1 iteración son muy pocas pero perfectamente podrían ser 5.
 
+Como nota, el parametro converged = False estaba dentro del bucle de episodios, se tuvo que mover afuera.
+
 # 1E convergencia del algoritmo con exploracion = 50%
 
 -------
