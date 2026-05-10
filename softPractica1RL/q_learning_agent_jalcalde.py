@@ -3,6 +3,7 @@ import numpy as np
 from optparse import OptionParser
 from environment import Env
 from collections import defaultdict
+import copy
 
 np.random.seed(7)
 
@@ -73,13 +74,14 @@ if __name__ == "__main__":
                 
     env = Env(NOISE_LEVEL)
     agent = QLearningAgent(actions=list(range(env.n_actions)))
+    converged = False
 
     for episode in range(NUM_EPISODIOS):
         state = env.reset(MOSTRAR_PROCESO)  
         
         ### INICIO DE VARIABLES ÚTILES PARA MODIFICACION 1A ###
-        prev_q_table = agent.q_table.copy()	# Guardar la q-table antes de aprender
-        converged = False
+        prev_q_table = copy.deepcopy(agent.q_table)	# Guardar la q-table antes de aprender
+        # converged = False
         ### FIN DE VARIABLES ÚTILES PARA MODIFICACION 1A ###
         while True:            
             # 1.- Get the action based on QTable
@@ -114,11 +116,44 @@ if __name__ == "__main__":
         if not converged:
         
              ### AQUÍ SE DEBE INTEGRAR LA LÓGICA QUE COMPRUEBE QUE SE HAN CONVERGIDO ##
-             
-             if converged:
-                 print(f"El algoritmo ha convergido tras {episode} episodios")
-                 converged = True
-             converged = False
+
+            def _greedy_policy(q_table):
+                politica = {}
+                for estado, valores in q_table.items():
+                    politica[estado] = max(range(len(valores)), key=lambda i: valores[i])
+                return politica
+
+            if episode == 0:
+                politicas_iguales = 0
+                variacion_q_cero = 0
+            
+            politica_previa = _greedy_policy(prev_q_table)
+            politica_nueva = _greedy_policy(agent.q_table)
+
+            if politica_previa == politica_nueva:
+                politicas_iguales +=1
+            else:
+                politicas_iguales = 0
+
+            variacion_q = 0.0
+
+            for estado, valores in agent.q_table.items():
+                if estado in prev_q_table:
+                    for i in range(len(valores)):
+                        diferencia = abs(valores[i] - prev_q_table[estado][i])
+                        if diferencia > variacion_q:
+                            variacion_q = diferencia
+
+            # Pq python a veces pone numeros aleatorios al final de los 0 flotantes 0.0...1
+            if variacion_q < 10e-4 and len(agent.q_table) > 0:
+                variacion_q_cero += 1
+            else:
+                variacion_q_cero = 0
+
+            if variacion_q_cero >= 10 or politicas_iguales >= 10 :
+                print(f"El algoritmo ha convergido tras {episode} episodios")
+                converged = True
+
         ### FINAL DE MODIFICACION 1A ###                
       
     env.print_policy_all(agent)
