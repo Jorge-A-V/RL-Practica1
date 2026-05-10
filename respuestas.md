@@ -74,7 +74,7 @@ Al realizar las 500 podemos ver como la políica queda actualizada perfectamente
 
 # Modificacion 1A
 
-Mecanismo detección convergencia algoritmo
+Mecanismo detección convergencia algoritmo ->
 
 # Pregunta 1D Describe los criterios por los que se selecciona dicha conversion
 
@@ -82,7 +82,64 @@ En este caso, lo que normalmente sería la opción más clara que es ver que la 
 
 Por ende, a parte de esta solución, tiene sentido observar la convergencia de la política en sí durante N episodios consecutivos. Para esto nos fijamos en lo que sería la politica "greedy" que tomaríamos en el caso de que no hubiera un ratio de exploración y solamente tomasemos el argmax en todas las decisiones.
 
-Revisar esto pq no se si se puede editar el codito????
+Para ello se ha relizado la siguiente transformación del código para que funcionase y que convergiese en 30 episodios.
+
+Por un lado se ha cambiado el prev_q_agent.q_table.copy() por un copy.deepcopy(prev_q_agent.q_table) puesto que sino los arrays de codigo que se tienen dentro de la tabla seguirían siendo mutables y por ende iguales tanto para el agente actual como el previo.
+
+Luego dentro del apartado modificable se ha introducido el siguiente snippet de código:
+
+```py
+        if not converged:
+        
+             ### AQUÍ SE DEBE INTEGRAR LA LÓGICA QUE COMPRUEBE QUE SE HAN CONVERGIDO ##
+
+            def _greedy_policy(q_table):
+                politica = {}
+                for estado, valores in q_table.items():
+                    politica[estado] = max(range(len(valores)), key=lambda i: valores[i])
+                return politica
+
+            if episode == 0:
+                politicas_iguales = 0
+                variacion_q_cero = 0
+            
+            politica_previa = _greedy_policy(prev_q_table)
+            politica_nueva = _greedy_policy(agent.q_table)
+
+            if politica_previa == politica_nueva:
+                politicas_iguales +=1
+            else:
+                politicas_iguales = 0
+
+            variacion_q = 0.0
+
+            for estado, valores in agent.q_table.items():
+                if estado in prev_q_table:
+                    for i in range(len(valores)):
+                        diferencia = abs(valores[i] - prev_q_table[estado][i])
+                        if diferencia > variacion_q:
+                            variacion_q = diferencia
+
+            # Pq python a veces pone numeros aleatorios al final de los 0 flotantes 0.0...1
+            if variacion_q < 10e-4 and len(agent.q_table) > 0:
+                variacion_q_cero += 1
+            else:
+                variacion_q_cero = 0
+
+            if variacion_q_cero >= 10 or politicas_iguales >= 10 :
+                print(f"El algoritmo ha convergido tras {episode} episodios")
+                converged = True
+```
+
+El funcionamiento de este código es muy sencillo. Por un lado definimos una funcion temporal que sirve para extraer el camino greedy que escoge el agente en esa q_table si solo se sigue el máximo (como la parte de explotar del get_action).
+
+En el primer episodio definimos unos contadores, politicas_iguales y variacion_q_cero que iran almacenando (respectivamente) iteraciones seguidas en las que la política greedy del agente es igual a la del anterior y en las que la variación de los q_tables es cercana a cero.
+
+Para el primer caso simplemente usamos la función definida al prinncipio para extraer ambos caminos y los comparamos, sumando 1 si son iguales o reiniciando a cero si non.
+
+En el caso de la variación de los q valores simplemente exploramos ambas tablas de q_valores y guardamos el cambio más grande, si ese cambio es mayor que 0, se reinicia el contador si no se suma 1. Como preveíamos anteriormente, dado al factor de exploración del 15% esta diferencia es bastante volatil.
+
+Por último, escogemos el numero de iteraciones donde se tiene que mantener ambas tendencias a 10 y de esta manera si despues de 10 iteraciones en uno de ambos casos no hay cambios entonces paramos el algoritmo y lo damos por convergido. El 10 es un parámetro un poco arbitrario, 1 iteración son muy pocas pero perfectamente podrían ser 5.
 
 # 1E convergencia del algoritmo con exploracion = 50%
 
