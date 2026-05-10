@@ -167,6 +167,10 @@ De esta manera el camino ahora tendría dos movimientos más para alejarnos de [
 
 # 2B Estrategia aprendida con exploración 0.15
 
+Podemos observar, ejecutando los 50 episodios, que el agente intenta / acaba aprendiendo una política similar a la que se planteaba en el apartado anterior, puesto que lo que hace es intentar evitar esas celdas que conectan con la celda penalización para evitar dicha penalización (que nade de este nuevo factor aleatorio).
+
+Al realizar los 500 episodios podemos ver como efectivamente la política a la que acaba convergiendo realiza un camino extremedamente similar al sugerido en el apartado 2A, ya que evita esas celdas adjacentes y toma 1 de distancia entre medias por precaución. Notar que por ejemplo esto no ocurre con la celda [0,3] probablemente porque haya sido una celda muy ligeramente explorada por la posición que tiene dentro del grid.
+
 # Modificion 2A (exploracion)
 
 # Cambios y como afecta a la vaina
