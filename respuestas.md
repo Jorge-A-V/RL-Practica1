@@ -145,6 +145,12 @@ Como nota, el parametro converged = False estaba dentro del bucle de episodios, 
 
 # 1E convergencia del algoritmo con exploracion = 50%
 
+Con epilon al 50% convertimos la función de get_action a 50% exploración 50% explotación. Tiene sentido pues que el algoritmo converga más despacio sobre todo en un entorno como el del ejercicio, donde la parte de exploración es importante para sacar la ruta objetivo. Este factor de exploración hace que se exploren (valga la redundancia) estados poco frecuentados por lo que esas actualizaciones de Bellman sobre esos sestados son en cierta manera no necesarias. Igualemente esas actualizaciones de ploíticas afectan al tablero y alteran la convergencia dando así el resultado de 45 episodios en vez de 30 en el apartado anterior.
+
+En su defensa, al explorar más podemos ver como hay flechas en una parte del tablero que antes apenas se tocaba así que en el caso de empezar en otra celda o con un factor estocástico (como en el ejercicio 2) aportaría más imformación. El agente es de esta manera más desconfiado de la política greedy.
+
+En ambos casos se converge a los pocos episodios frente a los 500 que se ponen manualmente como cupo.
+
 -------
 
 # 2A Estrategía "oṕtima" en escenario estocástico
