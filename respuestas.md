@@ -12,7 +12,7 @@ __init__: Init es lo que se usa en python como constructor, es la función que i
 
 Internamente tiene hardcodeado varios parámetros para el agente:
 - El ya mencionado actions (array de movimientos)
-- Learning rate que es el factor de aprendizaje y que es un flotante (0.25) que indica cuando pesa la experiencia frente a la estimación acutal al actualizar Q.
+- Learning rate que es el factor de aprendizaje y que es un float (0.25) que indica cuando pesa la experiencia frente a la estimación acutal al actualizar Q.
 - Discount factor que es el factor de descuento que valora la recompensa futura frente a la inmediata (0.9)
 - Epsilon, que denota la posibilidad de explorar (acción aleatoria) frente a explotar (mejor movimiento de la Q-table) que vale 0.15
 - q_table define un diccionario donde se pone la posición actual [x,y] y devuelve un array con los valroes por acción para los movimientos
@@ -82,7 +82,7 @@ En este caso, lo que normalmente sería la opción más clara que es ver que la 
 
 Por ende, a parte de esta solución, tiene sentido observar la convergencia de la política en sí durante N episodios consecutivos. Para esto nos fijamos en lo que sería la politica "greedy" que tomaríamos en el caso de que no hubiera un ratio de exploración y solamente tomasemos el argmax en todas las decisiones.
 
-Para ello se ha relizado la siguiente transformación del código para que funcionase y que convergiese en 30 episodios.
+Para ello se ha relizado la siguiente transformación del código para que funcionase y que convergiese.
 
 Por un lado se ha cambiado el prev_q_agent.q_table.copy() por un copy.deepcopy(prev_q_agent.q_table) puesto que sino los arrays de codigo que se tienen dentro de la tabla seguirían siendo mutables y por ende iguales tanto para el agente actual como el previo.
 
@@ -139,13 +139,17 @@ Para el primer caso simplemente usamos la función definida al prinncipio para e
 
 En el caso de la variación de los q valores simplemente exploramos ambas tablas de q_valores y guardamos el cambio más grande, si ese cambio es mayor que 0, se reinicia el contador si no se suma 1. Como preveíamos anteriormente, dado al factor de exploración del 15% esta diferencia es bastante volatil.
 
-Por último, escogemos el numero de iteraciones donde se tiene que mantener ambas tendencias a 10 y de esta manera si despues de 10 iteraciones en uno de ambos casos no hay cambios entonces paramos el algoritmo y lo damos por convergido. El 10 es un parámetro un poco arbitrario, 1 iteración son muy pocas pero perfectamente podrían ser 5.
+Por último, escogemos el numero de iteraciones donde se tiene que mantener ambas tendencias a 50 y de esta manera si despues de 50 iteraciones en uno de ambos casos no hay cambios entonces paramos el algoritmo y lo damos por convergido. El 50 es un parámetro un poco arbitrario, 1 iteración son muy pocas pero perfectamente podrían ser 100.
 
 Como nota, el parametro converged = False estaba dentro del bucle de episodios, se tuvo que mover afuera.
 
+111 episodios.
+
 # 1E convergencia del algoritmo con exploracion = 50%
 
-Con epilon al 50% convertimos la función de get_action a 50% exploración 50% explotación. Tiene sentido pues que el algoritmo converga más despacio sobre todo en un entorno como el del ejercicio, donde la parte de exploración es importante para sacar la ruta objetivo. Este factor de exploración hace que se exploren (valga la redundancia) estados poco frecuentados por lo que esas actualizaciones de Bellman sobre esos sestados son en cierta manera no necesarias. Igualemente esas actualizaciones de ploíticas afectan al tablero y alteran la convergencia dando así el resultado de 45 episodios en vez de 30 en el apartado anterior.
+257 episodios.
+
+Con epilon al 50% convertimos la función de get_action a 50% exploración 50% explotación. Tiene sentido pues que el algoritmo converga más despacio sobre todo en un entorno como el del ejercicio, donde la parte de explotación es importante para sacar la ruta objetivo. Este factor de exploración hace que se exploren (valga la redundancia) estados poco frecuentados por lo que esas actualizaciones de Bellman sobre esos sestados son en cierta manera no necesarias. Igualemente esas actualizaciones de ploíticas afectan al tablero y alteran la convergencia dando así un resultado peor que en el anterior.
 
 En su defensa, al explorar más podemos ver como hay flechas en una parte del tablero que antes apenas se tocaba así que en el caso de empezar en otra celda o con un factor estocástico (como en el ejercicio 2) aportaría más imformación. El agente es de esta manera más desconfiado de la política greedy.
 
@@ -173,4 +177,20 @@ Al realizar los 500 episodios podemos ver como efectivamente la política a la q
 
 # Modificion 2A (exploracion)
 
+Epsilon con caida (decay)
+
 # Cambios y como afecta a la vaina
+
+Se aplica la técnica de epsilon decay, de manera que se actualiza el valor de porcentaje de exploración de manera decreciente explonencial en cada episodio.
+
+Para ello en el __init__ definimos a mayores self.epsilon_min y self.epsilon_caida que son respectivametne el minimo porcentaje de exploración y el ratio que disminuya el epsilon cada episodio.
+
+De esta maenra empezamos con un 40% de exploración y al principio se permite que el agente explore de manera más general, pasado el tiempo se reduce de manera drástica para que el agente recorra los mejores caminos a través de la expltocación (usando ya una q-table aprendida y que no tiene acciones tan aleatorias)
+
+vemos que cualitativamente encuentra un camino óptimo (según lo establecido en el 2A) y converge más rápido
+
+0.15 normal -> no finaliza
+
+Decay -> 190 episodios
+
+Tiene sentido intuitivamente puesto que a través de la exploración y la transformación estocástica el agente ya va a realizar muchos movimientos aleatorios y explorar una cantidad relevante de nodos

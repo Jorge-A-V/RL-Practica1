@@ -14,7 +14,9 @@ class QLearningAgent:
         self.actions = actions
         self.learning_rate = 0.25
         self.discount_factor = 0.9
-        self.epsilon = 0.15       	# TODO --> SE MODIFICA PARA LA PREGUNTA 1E y 2B
+        self.epsilon = 0.4       	# TODO --> SE MODIFICA PARA LA PREGUNTA 1E y 2B
+        self.epsilon_min = 0.05
+        self.epsilon_caida = 0.95
         self.q_table = defaultdict(lambda: [DEF_Q_V, DEF_Q_V, DEF_Q_V, DEF_Q_V])
 
         # La variable q_table es una estructura de tipo diccionario, donde la clave es una entrada del tipo [x, y]
@@ -44,6 +46,9 @@ class QLearningAgent:
             state_action = self.q_table[state]
             action, _ = self.arg_max(state_action)
         return action
+
+    def epsilon_actualizacion(self):
+        self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_caida)
 
     @staticmethod
     #  Select the action with highest entry in q-table, and in case of draw, 
@@ -150,11 +155,13 @@ if __name__ == "__main__":
             else:
                 variacion_q_cero = 0
 
-            if variacion_q_cero >= 10 or politicas_iguales >= 10 :
+            if variacion_q_cero >= 50 or politicas_iguales >= 50 :
                 print(f"El algoritmo ha convergido tras {episode} episodios")
                 converged = True
+                break
 
-        ### FINAL DE MODIFICACION 1A ###                
+        ### FINAL DE MODIFICACION 1A ###
+        agent.epsilon_actualizacion()                
       
     env.print_policy_all(agent)
     guess = input("Pulsa cualquier tecla para salir...")
